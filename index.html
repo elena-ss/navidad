@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feliz Navidad</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to bottom, #1a472a, #2d5f3f, #ffefba);
+      min-height: 100vh;
+      text-align: center;
+      padding: 30px 20px;
+      overflow-x: hidden;
+    }
+    
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+    
+    h1 {
+      font-size: 2.5em;
+      color: #c62828;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .subtitle {
+      color: #2d5f3f;
+      font-size: 1.1em;
+      margin-bottom: 30px;
+    }
+    
+    .input-group {
+      margin-bottom: 25px;
+    }
+    
+    input[type="text"] {
+      padding: 15px;
+      font-size: 1.1em;
+      border-radius: 10px;
+      border: 3px solid #c62828;
+      width: 100%;
+      max-width: 350px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+    
+    input[type="text"]:focus {
+      border-color: #2d5f3f;
+      box-shadow: 0 0 10px rgba(198, 40, 40, 0.3);
+      transform: scale(1.02);
+    }
+    
+    button {
+      padding: 15px 40px;
+      font-size: 1.2em;
+      background: linear-gradient(135deg, #c62828, #e53935);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(198, 40, 40, 0.4);
+    }
+    
+    button:hover {
+      background: linear-gradient(135deg, #e53935, #f44336);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(198, 40, 40, 0.6);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    #mensaje {
+      margin-top: 30px;
+      font-size: 1.2em;
+      color: #2d5f3f;
+      line-height: 1.6;
+      padding: 20px;
+      background: rgba(255, 239, 186, 0.3);
+      border-radius: 10px;
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    #mensaje.show {
+      display: block;
+    }
+    
+    #video {
+      margin-top: 25px;
+      display: none;
+      max-width: 100%;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.5s ease;
+    }
+    
+    #video.show {
+      display: block;
+    }
+    
+    .error {
+      color: #c62828;
+      font-weight: bold;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes snow {
+      0% {
+        transform: translateY(-50px) translateX(0);
+      }
+      100% {
+        transform: translateY(100vh) translateX(50px);
+      }
+    }
+    
+    .snowflake {
+      position: fixed;
+      top: -50px;
+      color: white;
+      font-size: 1.5em;
+      user-select: none;
+      animation: snow linear infinite;
+      pointer-events: none;
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+      z-index: 1000;
+    }
+    
+    @media (max-width: 600px) {
+      h1 {
+        font-size: 2em;
+      }
+      
+      .container {
+        padding: 30px 20px;
+      }
+      
+      button {
+        padding: 12px 30px;
+        font-size: 1.1em;
+      }
+      
+      #mensaje {
+        font-size: 1.1em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎅 ¡Ho Ho Ho! 🎄</h1>
+    <p class="subtitle">Santa tiene un mensaje especial para ti...</p>
+    
+    <div class="input-group">
+      <input type="text" id="nombreInput" placeholder="Escribe tu nombre" autocomplete="off">
+    </div>
+    
+    <button onclick="mostrarMensaje()">✨ Descubrir mi regalo ✨</button>
+    
+    <div id="mensaje"></div>
+    
+    <video id="video" controls>
+      <source id="videoSource" src="" type="video/mp4">
+      Tu navegador no soporta video.
+    </video>
+  </div>
+
+  <script>
+    // Función para normalizar texto (sin tildes, sin mayúsculas)
+    function normalizar(texto) {
+      return texto
+        .toLowerCase()
+        .trim()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    // Mapeo de nombres con sus variantes
+    const nombresMap = {
+      "amor": "amor",
+      "armando": "amor",
+      "mugurel": "mugurel",
+      "somna": "somna",
+      "moni": "moni",
+      "mera": "moni",
+      "aimar": "aimar",
+      "antonio": "antonio",
+      "ponia": "antonio",
+      "martina": "martina",
+      "furry": "martina",
+      "jimmy": "jimmy",
+      "cuñado pequeño": "cuñado_pequeno",
+      "cunado pequeno": "cuñado_pequeno",
+      "cuñado mayor": "cuñado_mayor",
+      "cunado mayor": "cuñado_mayor"
+    };
+
+    // Mensajes personalizados
+    const mensajes = {
+      "amor": "¡Ho, ho, ho, mi Amor! 🎅❤️ Santa sabe que eres el regalo más especial de todos. Este año he preparado algo mágico para ti, porque iluminas cada día como las luces del árbol de Navidad. ¡Feliz Navidad, mi vida!",
+      
+      "mugurel": "¡Ho, ho, ho, Mugurel! 🎄 Santa ha estado observando y sabe que mereces algo extraordinario. Tu alegría y energía hacen que cada día sea más brillante. ¡Que esta Navidad esté llena de sorpresas maravillosas!",
+      
+      "somna": "¡Ho, ho, ho, Somna! ✨ Santa tiene algo muy especial guardado para ti. Tu bondad y cariño merecen ser celebrados. ¡Que esta Navidad traiga mucha felicidad a tu corazón!",
+      
+      "moni": "¡Ho, ho, ho, Moni querida! 💝 Santa sabe que eres una persona increíble. Este año he preparado algo que hará brillar tus ojos como las estrellas navideñas. ¡Feliz Navidad!",
+      
+      "aimar": "¡Ho, ho, ho, Aimar! 🌟 Santa ha volado desde el Polo Norte especialmente para ti. Tu entusiasmo y alegría hacen que la Navidad sea aún más mágica. ¡Disfruta de tu regalo especial!",
+      
+      "antonio": "¡Ho, ho, ho, Antonio! 🎁 Santa ha revisado su lista dos veces y confirma: ¡has sido extraordinario este año! Aquí tienes algo especial que sé que te encantará. ¡Feliz Navidad, campeón!",
+      
+      "martina": "¡Ho, ho, ho, Martina! 🐾✨ Santa y sus renos han traído algo súper especial para ti. Tu alegría contagiosa hace que cada día sea una aventura. ¡Que esta Navidad esté llena de momentos mágicos!",
+      
+      "jimmy": "¡Ho, ho, ho, Jimmy! 🎸🎄 Santa sabe que eres único y especial. He preparado algo genial que sé que disfrutarás un montón. ¡Feliz Navidad, rockstar!",
+      
+      "cuñado_pequeno": "¡Ho, ho, ho! Santa ha dejado esto para ti mientras revisaba su lista de lectores aventureros. Dentro de este paquete encontrarás un libro que te llevará a tierras lejanas, lleno de misterios y aventuras.",
+      
+      "cuñado_mayor": "¡Ho, ho, ho! Santa ha hecho una parada especial en tu casa para dejar este aroma que brilla tanto como tu personalidad. Con notas frescas de lavanda, un corazón seductor de iris, almizcle y pera, y una base cálida de cedro y vetiver, este perfume hará que cada día sea una aventura olfativa."
+    };
+
+    // Videos correspondientes
+    const videos = {
+      "amor": "videos/amor.mp4",
+      "mugurel": "videos/mugurel.mp4",
+      "somna": "videos/somna.mp4",
+      "moni": "videos/moni.mp4",
+      "aimar": "videos/aimar.mp4",
+      "antonio": "videos/antonio.mp4",
+      "martina": "videos/martina.mp4",
+      "jimmy": "videos/jimmy.mp4",
+      "cuñado_pequeno": "videos/cuñado_pequeno.mp4",
+      "cuñado_mayor": "videos/cuñado_mayor.mp4"
+    };
+
+    function mostrarMensaje() {
+      const input = document.getElementById("nombreInput").value;
+      const nombreNormalizado = normalizar(input);
+      const mensajeDiv = document.getElementById("mensaje");
+      const video = document.getElementById("video");
+      const videoSource = document.getElementById("videoSource");
+
+      // Limpiar clases anteriores
+      mensajeDiv.classList.remove("show");
+      video.classList.remove("show");
+
+      // Pequeño delay para la animación
+      setTimeout(() => {
+        const nombreClave = nombresMap[nombreNormalizado];
+        
+        if (nombreClave && mensajes[nombreClave]) {
+          mensajeDiv.innerHTML = mensajes[nombreClave];
+          mensajeDiv.classList.add("show");
+          
+          if (videos[nombreClave]) {
+            videoSource.src = videos[nombreClave];
+            video.load();
+            video.classList.add("show");
+          } else {
+            video.classList.remove("show");
+          }
+        } else {
+          mensajeDiv.innerHTML = '<span class="error">¡Ho Ho Ho! 🎅 No encuentro tu nombre en la lista de Santa. ¿Estás seguro de haberlo escrito bien? 🎄</span>';
+          mensajeDiv.classList.add("show");
+          video.classList.remove("show");
+        }
+      }, 100);
+    }
+
+    // Permitir enviar con Enter
+    document.getElementById("nombreInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        mostrarMensaje();
+      }
+    });
+
+    // Generar copos de nieve (menos en móviles para mejor rendimiento)
+    const numSnowflakes = window.innerWidth < 600 ? 15 : 30;
+    
+    for(let i = 0; i < numSnowflakes; i++){
+      let snow = document.createElement("div");
+      snow.classList.add("snowflake");
+      snow.textContent = "❄";
+      snow.style.left = Math.random() * window.innerWidth + "px";
+      snow.style.animationDuration = (5 + Math.random() * 10) + "s";
+      snow.style.animationDelay = Math.random() * 5 + "s";
+      snow.style.fontSize = (10 + Math.random() * 20) + "px";
+      snow.style.opacity = 0.4 + Math.random() * 0.6;
+      document.body.appendChild(snow);
+    }
+
+    // Recrear copos cuando terminan la animación
+    document.querySelectorAll('.snowflake').forEach(snow => {
+      snow.addEventListener('animationiteration', () => {
+        snow.style.left = Math.random() * window.innerWidth + "px";
+      });
+    });
+  </script>
+</body>
+</html>
